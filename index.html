@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Missão: Domar o Caos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .task-item, .weekly-item, .reward-item {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .task-item:hover, .weekly-item:hover, .reward-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #a78bfa;
+        }
+        
+        .task-checkbox:checked + .task-content, .weekly-checkbox:checked + .weekly-content {
+            opacity: 0.6;
+        }
+        
+        .task-checkbox:checked + .task-content .task-text, .weekly-checkbox:checked + .weekly-content .weekly-text {
+            text-decoration: line-through;
+        }
+        
+        .task-checkbox:checked + .task-content .task-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: bounce 0.6s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .sparkle {
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+        
+        .progress-ring {
+            transition: stroke-dasharray 0.8s ease;
+        }
+        
+        .celebration {
+            animation: celebrationPulse 2s ease-in-out;
+        }
+        
+        @keyframes celebrationPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .streak-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+            to { box-shadow: 0 0 20px rgba(245, 158, 11, 0.8); }
+        }
+        
+        .level-up {
+            animation: levelUpPulse 1s ease-out;
+        }
+        
+        @keyframes levelUpPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 flex items-center justify-center">
+    <div class="w-full max-w-md mx-auto glass-card rounded-3xl shadow-2xl p-6 relative overflow-hidden">
+        
+        <!-- Sparkles decorativos -->
+        <div class="absolute top-4 right-4 text-purple-300 sparkle">✨</div>
+        <div class="absolute top-12 left-6 text-pink-300 sparkle" style="animation-delay: 0.5s;">⭐</div>
+        <div class="absolute bottom-20 right-8 text-blue-300 sparkle" style="animation-delay: 1s;">💫</div>
+        
+        <!-- Cabeçalho com Level e Streak -->
+        <header class="text-center mb-6 relative">
+            <div class="flex justify-between items-start mb-3">
+                <div class="streak-badge text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    🔥 <span id="streak-count">3</span> dias
+                </div>
+                <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    ⚡ Nível <span id="level">1</span>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                Missão: Domar o Caos
+            </h1>
+            <p class="text-gray-600 text-sm">Sua aventura para uma vida mais organizada! 🌟</p>
+        </header>
+
+        <!-- Progresso Circular -->
+        <div class="flex justify-center mb-6">
+            <div class="relative w-24 h-24">
+                <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                    <circle id="progress-circle" cx="50" cy="50" r="40" stroke="url(#gradient)" stroke-width="8" 
+                            fill="none" stroke-linecap="round" class="progress-ring"
+                            stroke-dasharray="0 251.2" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#a78bfa"/>
+                            <stop offset="100%" style="stop-color:#ec4899"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="progress-text" class="text-lg font-bold text-gray-700">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensagem de Celebração -->
+        <div id="celebration-message" class="celebration hidden text-center mb-4 p-4 bg-gradient-to-r from-green-400 to-emerald-500 text-white rounded-2xl font-semibold shadow-lg">
+            <!-- Conteúdo inserido via JS -->
+        </div>
+
+        <!-- Abas de Navegação -->
+        <div class="flex justify-center mb-6 bg-gray-100 rounded-2xl p-1">
+            <button id="tab-today" class="tab-btn tab-active py-2 px-4 font-medium rounded-xl transition-all duration-300 flex-1 text-sm">
+                📅 Hoje
+            </button>
+            <button id="tab-week" class="tab-btn py-2 px-4 font-medium text-gray-600 rounded-xl transition-all duration-300 flex-1 text-sm">
+                📊 Semana
+            </button>
+            <button id="tab-rewards" class="tab-btn py-2 px-4 font-medium text-gray-600 rounded-xl transition-all duration-300 flex-1 text-sm">
+                🏆 Prêmios
+            </button>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <main>
+            <!-- Missões de Hoje -->
+            <div id="content-today" class="tab-content space-y-3">
+                <!-- Tarefas de hoje serão inseridas aqui -->
+            </div>
+
+            <!-- Visão da Semana -->
+            <div id="content-week" class="tab-content hidden space-y-4">
+                 <!-- Metas da semana serão inseridas aqui -->
+            </div>
+
+            <!-- Sistema de Recompensas -->
+            <div id="content-rewards" class="tab-content hidden space-y-4">
+                <div class="text-center mb-4">
+                    <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4 rounded-2xl">
+                        <div class="text-2xl font-bold">⚡ <span id="xp-total">0</span> XP</div>
+                        <div class="text-sm opacity-90">Seus pontos de experiência</div>
+                    </div>
+                </div>
+                <div id="rewards-list" class="space-y-3">
+                    <!-- Recompensas serão inseridas aqui -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- BANCO DE DADOS SIMULADO ---
+        const AppData = {
+            tasks: [
+                { id: 't1', text: "Fazer a cama (leva 1 min!)", icon: "🛏️", points: 10, category: "casa" },
+                { id: 't2', text: "Levar copos/pratos para a pia", icon: "💧", points: 5, category: "casa" },
+                { id: 't3', text: "Estudar por 25 min (1 Pomodoro)", icon: "📚", points: 20, category: "estudos" },
+                { id: 't4', text: "Guardar 3 coisas fora do lugar", icon: "🧺", points: 10, category: "ordem" },
+                { id: 't5', text: "Preparar a roupa de amanhã", icon: "👕", points: 15, category: "planejamento" }
+            ],
+            weeklyGoals: [
+                { id: 'w1', text: '"Varredura de Encerramento" (3x na semana)', category: "Casa & Ordem", icon: "🏡" },
+                { id: 'w2', text: 'Cozinhar a base do almoço da semana', category: "Casa & Ordem", icon: "🏡" },
+                { id: 'w3', text: 'Concluir 1 prova da pós-graduação', category: "Estudos & Foco", icon: "🎯" },
+                { id: 'w4', text: 'Fazer terapia na quarta-feira', category: "Autocuidado", icon: "💚" },
+                { id: 'w5', text: '15 min de "não fazer nada" (2x na semana)', category: "Autocuidado", icon: "💚" },
+            ],
+            rewards: [
+                { id: 'r1', text: "Episódio da sua série favorita", cost: 50 },
+                { id: 'r2', text: "Pedir uma sobremesa especial", cost: 100 },
+                { id: 'r3', text: "Uma noite de filmes sem culpa", cost: 200 },
+                { id: 'r4', text: "Comprar um livro ou gibi novo", cost: 350 },
+            ]
+        };
+
+        // --- ESTADO DO JOGO (salvo no localStorage) ---
+        let state = {
+            xp: 0,
+            level: 1,
+            streak: 3,
+            completedTasks: [],
+            completedWeekly: [],
+            lastCompletionDate: null,
+        };
+
+        function loadState() {
+            const savedState = JSON.parse(localStorage.getItem('chaosTamerState'));
+            if (savedState) {
+                state = savedState;
+            }
+            // Lógica de reset diário
+            const today = new Date().toDateString();
+            if (state.lastCompletionDate !== today) {
+                state.completedTasks = [];
+                // Lógica de Streak (simplificada)
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (state.lastCompletionDate !== yesterday.toDateString()) {
+                    state.streak = 0; // Reseta o streak se não completou ontem
+                }
+                state.lastCompletionDate = today;
+                saveState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('chaosTamerState', JSON.stringify(state));
+        }
+
+        // --- ELEMENTOS DO DOM ---
+        const DOMElements = {
+            todayContent: document.getElementById('content-today'),
+            weekContent: document.getElementById('content-week'),
+            rewardsList: document.getElementById('rewards-list'),
+            progressText: document.getElementById('progress-text'),
+            progressCircle: document.getElementById('progress-circle'),
+            celebrationMessage: document.getElementById('celebration-message'),
+            levelDisplay: document.getElementById('level'),
+            streakDisplay: document.getElementById('streak-count'),
+            xpDisplay: document.getElementById('xp-total'),
+        };
+
+        // --- FUNÇÕES DE RENDERIZAÇÃO ---
+        function renderAll() {
+            renderTasks();
+            renderWeeklyGoals();
+            renderRewards();
+            updateUI();
+        }
+
+        function renderTasks() {
+            DOMElements.todayContent.innerHTML = AppData.tasks.map(task => {
+                const isCompleted = state.completedTasks.includes(task.id);
+                return `
+                    <div class="task-item bg-white rounded-2xl p-3 shadow-sm">
+                        <label for="task-${task.id}" class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="task-${task.id}" class="task-checkbox hidden" ${isCompleted ? 'checked' : ''} onchange="toggleTask('${task.id}', ${task.points})">
+                            <div class="task-content flex items-center space-x-3 flex-1 transition-all duration-300">
+                                <div class="task-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg ${isCompleted ? 'bg-green-500 text-white' : 'bg-gray-100'}">
+                                    ${isCompleted ? '✅' : task.icon}
+                                </div>
+                                <div class="flex-1">
+                                    <p class="task-text font-medium text-gray-800">${task.text}</p>
+                                    <p class="text-xs text-gray-500">+${task.points} XP</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderWeeklyGoals() {
+            const groupedGoals = AppData.weeklyGoals.reduce((acc, goal) => {
+                if (!acc[goal.category]) acc[goal.category] = { icon: goal.icon, goals: [] };
+                acc[goal.category].goals.push(goal);
+                return acc;
+            }, {});
+
+            DOMElements.weekContent.innerHTML = Object.entries(groupedGoals).map(([category, data]) => {
+                const completedCount = data.goals.filter(g => state.completedWeekly.includes(g.id)).length;
+                const totalCount = data.goals.length;
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm weekly-item">
+                        <h3 class="font-bold mb-3 text-indigo-800 flex items-center">
+                            ${data.icon} ${category}
+                            <span class="ml-auto bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full text-xs font-semibold">${completedCount}/${totalCount}</span>
+                        </h3>
+                        <div class="space-y-3">
+                            ${data.goals.map(goal => {
+                                const isCompleted = state.completedWeekly.includes(goal.id);
+                                return `
+                                    <label for="weekly-${goal.id}" class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="weekly-${goal.id}" class="weekly-checkbox hidden" ${isCompleted ? 'checked' : ''} onchange="toggleWeekly('${goal.id}')">
+                                        <div class="weekly-content flex items-center space-x-3 w-full">
+                                            <div class="w-5 h-5 rounded-md border-2 ${isCompleted ? 'bg-indigo-500 border-indigo-500' : 'border-gray-300'} flex items-center justify-center">
+                                                ${isCompleted ? '<span class="text-white text-xs font-bold">✓</span>' : ''}
+                                            </div>
+                                            <span class="weekly-text text-sm text-gray-700">${goal.text}</span>
+                                        </div>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRewards() {
+            DOMElements.rewardsList.innerHTML = AppData.rewards.map(reward => {
+                const canAfford = state.xp >= reward.cost;
+                return `
+                    <div class="reward-item bg-white p-3 rounded-2xl shadow-sm ${!canAfford ? 'opacity-50' : ''}">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-purple-800">${reward.text}</p>
+                                <p class="text-sm text-purple-600">Custo: ${reward.cost} XP</p>
+                            </div>
+                            <button class="bg-purple-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed" ${!canAfford ? 'disabled' : ''} onclick="claimReward(${reward.cost}, '${reward.text}')">
+                                Resgatar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- FUNÇÕES DE LÓGICA DO JOGO ---
+        function toggleTask(taskId, points) {
+            const wasCompleted = state.completedTasks.includes(taskId);
+            if (wasCompleted) {
+                state.completedTasks = state.completedTasks.filter(id => id !== taskId);
+                state.xp = Math.max(0, state.xp - points);
+            } else {
+                state.completedTasks.push(taskId);
+                state.xp += points;
+            }
+            checkCompletion();
+            renderAll();
+        }
+
+        function toggleWeekly(goalId) {
+            const wasCompleted = state.completedWeekly.includes(goalId);
+            if(wasCompleted) {
+                state.completedWeekly = state.completedWeekly.filter(id => id !== goalId);
+            } else {
+                state.completedWeekly.push(goalId);
+            }
+            renderAll();
+        }
+        
+        function claimReward(cost, text) {
+            if (state.xp >= cost) {
+                state.xp -= cost;
+                showFeedbackModal(`Prêmio Resgatado!`, `Você usou ${cost} XP para resgatar: "${text}". Aproveite!`);
+                renderAll();
+            }
+        }
+
+        function checkCompletion() {
+            if (state.completedTasks.length === AppData.tasks.length) {
+                const today = new Date().toDateString();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (state.lastCompletionDate !== today) {
+                    if (state.lastCompletionDate === yesterday.toDateString()) {
+                        state.streak++;
+                    } else {
+                        state.streak = 1;
+                    }
+                    state.lastCompletionDate = today;
+                }
+            }
+        }
+
+        function checkLevelUp() {
+            const newLevel = Math.floor(state.xp / 100) + 1;
+            if (newLevel > state.level) {
+                state.level = newLevel;
+                DOMElements.levelDisplay.parentElement.classList.add('level-up');
+                setTimeout(() => DOMElements.levelDisplay.parentElement.classList.remove('level-up'), 1000);
+            }
+        }
+
+        // --- FUNÇÕES DE ATUALIZAÇÃO DA UI ---
+        function updateUI() {
+            const progress = (state.completedTasks.length / AppData.tasks.length) * 100;
+            const circumference = 2 * Math.PI * 40;
+            const strokeDasharray = (progress / 100) * circumference;
+            
+            DOMElements.progressText.textContent = `${Math.round(progress)}%`;
+            DOMElements.progressCircle.style.strokeDasharray = `${strokeDasharray} ${circumference}`;
+            
+            if (progress === 100) {
+                DOMElements.celebrationMessage.innerHTML = `🎉 MISSÃO COMPLETA! Você é incrível! 🎉<div class="text-sm mt-1">+${AppData.tasks.reduce((sum, t) => sum + t.points, 0)} XP • Streak: ${state.streak} dias! 🔥</div>`;
+                DOMElements.celebrationMessage.classList.remove('hidden');
+            } else {
+                DOMElements.celebrationMessage.classList.add('hidden');
+            }
+
+            checkLevelUp();
+            DOMElements.levelDisplay.textContent = state.level;
+            DOMElements.streakDisplay.textContent = state.streak;
+            DOMElements.xpDisplay.textContent = state.xp;
+            
+            saveState();
+        }
+
+        function showFeedbackModal(title, message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 text-center shadow-lg transform transition-all scale-95 opacity-0 animate-fade-in-up">
+                    <h2 class="text-xl font-bold text-purple-600 mb-2">${title}</h2>
+                    <p class="text-gray-700 mb-4">${message}</p>
+                    <button class="bg-purple-500 text-white px-6 py-2 rounded-xl font-medium">OK</button>
+                </div>
+                <style>
+                    @keyframes fade-in-up {
+                        from { transform: translateY(20px) scale(0.95); opacity: 0; }
+                        to { transform: translateY(0) scale(1); opacity: 1; }
+                    }
+                    .animate-fade-in-up { animation: fade-in-up 0.3s ease-out forwards; }
+                </style>
+            `;
+            modal.querySelector('button').onclick = () => document.body.removeChild(modal);
+            document.body.appendChild(modal);
+        }
+
+        // --- INICIALIZAÇÃO ---
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('tab-active'));
+                    button.classList.add('tab-active');
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(button.id.replace('tab-', 'content-')).classList.remove('hidden');
+                });
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setupTabs();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
